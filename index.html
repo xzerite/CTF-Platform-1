@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS CTF</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1a1f2e;
+            --accent-primary: #00ff88;
+            --accent-secondary: #00d4ff;
+            --accent-warning: #ffaa00;
+            --accent-danger: #ff3366;
+            --text-primary: #e0e7ff;
+            --text-secondary: #8892b0;
+            --border-color: #2d3748;
+            --glow-green: 0 0 20px rgba(0, 255, 136, 0.4);
+            --glow-blue: 0 0 20px rgba(0, 212, 255, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.03;
+            background:
+                linear-gradient(90deg, var(--accent-primary) 1px, transparent 1px) 0 0 / 50px 50px,
+                linear-gradient(var(--accent-primary) 1px, transparent 1px) 0 0 / 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: var(--glow-green);
+            letter-spacing: 4px;
+            animation: logoGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes logoGlow {
+            from { filter: drop-shadow(0 0 10px rgba(0, 255, 136, 0.5)); }
+            to { filter: drop-shadow(0 0 25px rgba(0, 255, 136, 0.8)); }
+        }
+
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 10px;
+            letter-spacing: 3px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            text-shadow: var(--glow-green);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Category Tabs */
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-primary) var(--bg-secondary);
+        }
+
+        .category-tab {
+            flex-shrink: 0;
+            padding: 12px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .category-tab:hover {
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+        }
+
+        .category-tab.active {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 212, 255, 0.1));
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            box-shadow: var(--glow-green);
+        }
+
+        .category-tab i {
+            font-size: 1rem;
+        }
+
+        /* Challenge Grid */
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .challenge-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .challenge-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent-primary), var(--accent-secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 10px 40px rgba(0, 255, 136, 0.15);
+        }
+
+        .challenge-card:hover::before {
+            opacity: 1;
+        }
+
+        .challenge-card.solved {
+            border-color: var(--accent-primary);
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.05), transparent);
+        }
+
+        .challenge-card.solved::after {
+            content: '✓';
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 28px;
+            height: 28px;
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .challenge-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .challenge-points {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--accent-warning);
+            font-weight: 700;
+        }
+
+        .challenge-category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(0, 212, 255, 0.15);
+            color: var(--accent-secondary);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .challenge-description {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .difficulty-bar {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .difficulty-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .difficulty-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .difficulty-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border-color);
+        }
+
+        .difficulty-dot.active {
+            background: var(--accent-primary);
+            box-shadow: 0 0 8px var(--accent-primary);
+        }
+
+        .difficulty-dot.active.medium {
+            background: var(--accent-warning);
+            box-shadow: 0 0 8px var(--accent-warning);
+        }
+
+        .difficulty-dot.active.hard {
+            background: var(--accent-danger);
+            box-shadow: 0 0 8px var(--accent-danger);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent-primary);
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--glow-green), 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: var(--accent-primary);
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .modal-close:hover {
+            background: var(--accent-danger);
+            border-color: var(--accent-danger);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-section {
+            margin-bottom: 25px;
+        }
+
+        .modal-section-title {
+            font-size: 0.8rem;
+            color: var(--accent-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .modal-description {
+            color: var(--text-primary);
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+
+        .modal-description code {
+            background: var(--bg-primary);
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: var(--accent-primary);
+            font-size: 0.85rem;
+        }
+
+        .challenge-file {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: var(--bg-primary);
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        .challenge-file i {
+            color: var(--accent-secondary);
+        }
+
+        .hint-box {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .hint-locked {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .hint-cost {
+            color: var(--accent-warning);
+            font-size: 0.85rem;
+        }
+
+        .hint-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--accent-warning);
+            border-radius: 6px;
+            color: var(--accent-warning);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .hint-btn:hover {
+            background: var(--accent-warning);
+            color: var(--bg-primary);
+        }
+
+        .hint-revealed {
+            color: var(--text-primary);
+            font-style: italic;
+        }
+
+        /* Flag Input */
+        .flag-input-container {
+            margin-top: 25px;
+        }
+
+        .flag-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .flag-input {
+            flex: 1;
+            padding: 14px 18px;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .flag-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+        }
+
+        .flag-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .submit-btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            border-radius: 8px;
+            color: var(--bg-primary);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: var(--glow-green);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Feedback */
+        .feedback {
+            margin-top: 15px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .feedback.success {
+            display: block;
+            background: rgba(0, 255, 136, 0.15);
+            border: 1px solid var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .feedback.error {
+            display: block;
+            background: rgba(255, 51, 102, 0.15);
+            border: 1px solid var(--accent-danger);
+            color: var(--accent-danger);
+        }
+
+        /* Alert Modal */
+        .alert-modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .alert-modal h3 {
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 15px;
+            color: var(--accent-primary);
+        }
+
+        .alert-modal p {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .alert-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .alert-btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .alert-btn.cancel {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .alert-btn.cancel:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+        }
+
+        .alert-btn.confirm {
+            background: var(--accent-warning);
+            border: none;
+            color: var(--bg-primary);
+            font-weight: 600;
+        }
+
+        .alert-btn.confirm:hover {
+            transform: scale(1.05);
+        }
+
+        /* Progress Section */
+        .progress-section {
+            margin-top: 40px;
+            padding: 25px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--accent-secondary);
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-container {
+            background: var(--bg-primary);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: var(--glow-green);
+        }
+
+        .progress-text {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .stats-bar {
+                gap: 20px;
+            }
+
+            .stat-value {
+                font-size: 1.4rem;
+            }
+
+            .challenge-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .flag-input-wrapper {
+                flex-direction: column;
+            }
+
+            .submit-btn {
+                width: 100%;
+            }
+
+            .alert-buttons {
+                flex-direction: column;
+            }
+
+            .alert-btn {
+                width: 100%;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-secondary);
+        }
+
+        /* Solved animation */
+        @keyframes solvedPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .just-solved {
+            animation: solvedPulse 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg"></div>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">NEXUS CTF</h1>
+            <p class="tagline">// Capture The Flag Arena //</p>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="totalScore">0</div>
+                <div class="stat-label">Points</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="solvedCount">0</div>
+                <div class="stat-label">Solved</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalChallenges">0</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="rank">ROOKIE</div>
+                <div class="stat-label">Rank</div>
+            </div>
+        </div>
+
+        <div class="category-tabs" id="categoryTabs">
+            <button class="category-tab active" data-category="all">
+                <i class="fas fa-globe"></i> All
+            </button>
+            <button class="category-tab" data-category="web">
+                <i class="fas fa-code"></i> Web
+            </button>
+            <button class="category-tab" data-category="crypto">
+                <i class="fas fa-lock"></i> Crypto
+            </button>
+            <button class="category-tab" data-category="forensics">
+                <i class="fas fa-search"></i> Forensics
+            </button>
+            <button class="category-tab" data-category="osint">
+                <i class="fas fa-eye"></i> OSINT
+            </button>
+            <button class="category-tab" data-category="reverse">
+                <i class="fas fa-microchip"></i> Reverse
+            </button>
+        </div>
+
+        <div class="challenge-grid" id="challengeGrid"></div>
+
+        <div class="progress-section">
+            <h3 class="progress-title"><i class="fas fa-chart-line"></i> Mission Progress</h3>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <p class="progress-text" id="progressText">0% Complete</p>
+        </div>
+    </div>
+
+    <!-- Challenge Modal -->
+    <div class="modal-overlay" id="challengeModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Challenge</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h4 class="modal-section-title">Mission Brief</h4>
+                    <div class="modal-description" id="modalDescription"></div>
+                </div>
+
+                <div class="modal-section" id="modalFileSection" style="display: none;">
+                    <h4 class="modal-section-title">Attached Files</h4>
+                    <div class="challenge-file" id="modalFile">
+                        <i class="fas fa-file-alt"></i>
+                        <span id="modalFileName"></span>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h4 class="modal-section-title">Intel (Hint)</h4>
+                    <div class="hint-box" id="hintBox">
+                        <div class="hint-locked" id="hintLocked">
+                            <span class="hint-cost"><i class="fas fa-coins"></i> Costs <span id="hintCost">0</span> points</span>
+                            <button class="hint-btn" onclick="unlockHint()">
+                                <i class="fas fa-unlock"></i> Unlock Hint
+                            </button>
+                        </div>
+                        <div class="hint-revealed" id="hintRevealed" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <div class="flag-input-container">
+                    <h4 class="modal-section-title">Submit Flag</h4>
+                    <div class="flag-input-wrapper">
+                        <input type="text" class="flag-input" id="flagInput" placeholder="CTF{your_flag_here}" autocomplete="off">
+                        <button class="submit-btn" id="submitBtn" onclick="submitFlag()">
+                            <i class="fas fa-flag"></i> Submit
+                        </button>
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="alert-modal">
+            <h3 id="confirmTitle">Confirm Action</h3>
+            <p id="confirmMessage">Are you sure?</p>
+            <div class="alert-buttons">
+                <button class="alert-btn cancel" onclick="closeConfirm()">Cancel</button>
+                <button class="alert-btn confirm" id="confirmBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CTF Challenges Data
+        const challenges = [
+            // Web Security
+            {
+                id: 1,
+                title: "Cookie Monster",
+                category: "web",
+                points: 100,
+                difficulty: 1,
+                description: "We found a suspicious login page. The developer left something interesting in the cookies. Can you find the hidden flag?<br><br><code>document.cookie = 'session=guest; flag=Q1RGe2Nvb2tpZV90aGllZn0='</code>",
+                hint: "The flag appears to be encoded. Try Base64 decoding!",
+                hintCost: 25,
+                flag: "CTF{cookie_thief}",
+                file: null
+            },
+            {
+                id: 2,
+                title: "SQL Injection 101",
+                category: "web",
+                points: 150,
+                difficulty: 2,
+                description: "The login form seems vulnerable. The backend query looks like:<br><br><code>SELECT * FROM users WHERE user='$input' AND pass='$pass'</code><br><br>What classic payload would bypass this? The flag format is CTF{payload_here}",
+                hint: "Think about always-true conditions using OR",
+                hintCost: 40,
+                flag: "CTF{' OR '1'='1}",
+                file: null
+            },
+            {
+                id: 3,
+                title: "XSS Hunter",
+                category: "web",
+                points: 200,
+                difficulty: 3,
+                description: "A search bar reflects user input unsanitized. What's the minimal XSS payload to trigger an alert? Format: CTF{your_payload}",
+                hint: "Think about script tags or event handlers",
+                hintCost: 50,
+                flag: "CTF{<script>alert(1)<\/script>}",
+                file: null
+            },
+            // Cryptography
+            {
+                id: 4,
+                title: "Caesar's Secret",
+                category: "crypto",
+                points: 75,
+                difficulty: 1,
+                description: "Julius Caesar left us a message:<br><br><code>FWI{urwdwlrq_lv_nhb}</code><br><br>Decrypt it to find the flag!",
+                hint: "ROT-3 (shift by 3 letters back)",
+                hintCost: 20,
+                flag: "CTF{rotation_is_key}",
+                file: null
+            },
+            {
+                id: 5,
+                title: "Binary Dreams",
+                category: "crypto",
+                points: 100,
+                difficulty: 1,
+                description: "Convert this binary to ASCII to reveal the flag:<br><br><code>01000011 01010100 01000110 01111011 01100010 01101001 01110100 01110011 01011111 01100001 01101110 01100100 01011111 01100010 01111001 01110100 01100101 01110011 01111101</code>",
+                hint: "Each 8-bit group represents one ASCII character",
+                hintCost: 25,
+                flag: "CTF{bits_and_bytes}",
+                file: null
+            },
+            {
+                id: 6,
+                title: "Hex Wizard",
+                category: "crypto",
+                points: 125,
+                difficulty: 2,
+                description: "Decode this hexadecimal string:<br><br><code>4354467b6865785f6d61676963696e7d</code>",
+                hint: "Convert hex pairs to ASCII characters",
+                hintCost: 30,
+                flag: "CTF{hex_magicin}",
+                file: null
+            },
+            {
+                id: 7,
+                title: "RSA Rookie",
+                category: "crypto",
+                points: 250,
+                difficulty: 3,
+                description: "Given:<br><code>p = 61, q = 53</code><br><code>e = 17</code><br><code>Ciphertext = 2790</code><br><br>Decrypt to find m, then convert to the flag format CTF{m_value}",
+                hint: "Calculate n=p*q, φ(n)=(p-1)(q-1), find d where e*d ≡ 1 mod φ(n), then m = c^d mod n",
+                hintCost: 75,
+                flag: "CTF{65}",
+                file: null
+            },
+            // Forensics
+            {
+                id: 8,
+                title: "Hidden Message",
+                category: "forensics",
+                points: 100,
+                difficulty: 1,
+                description: "Examine this text file metadata. The flag is hidden in plain sight:<br><br><code>This is a normal text file.\n\nNothing special here.\n\n\n\n<!-- CTF{html_comments_exposed} --></code>",
+                hint: "Look for HTML-style comments",
+                hintCost: 25,
+                flag: "CTF{html_comments_exposed}",
+                file: "secret.txt"
+            },
+            {
+                id: 9,
+                title: "Packet Inspector",
+                category: "forensics",
+                points: 175,
+                difficulty: 2,
+                description: "A network capture shows this HTTP request:<br><br><code>GET /api/auth?token=Q1RGe3BhY2tldF9hbmFseXNpc30= HTTP/1.1</code><br><br>What's the decoded token?",
+                hint: "The token is Base64 encoded",
+                hintCost: 45,
+                flag: "CTF{packet_analysis}",
+                file: "capture.pcap"
+            },
+            {
+                id: 10,
+                title: "Memory Dump",
+                category: "forensics",
+                points: 225,
+                difficulty: 3,
+                description: "In a memory dump, we found these strings:<br><br><code>password123\nFLAG_NOT_HERE\nCTF{memory_forensics_pro}\nadmin:hunter2</code><br><br>Find the real flag!",
+                hint: "Look for the standard flag format",
+                hintCost: 55,
+                flag: "CTF{memory_forensics_pro}",
+                file: "memory.dmp"
+            },
+            // OSINT
+            {
+                id: 11,
+                title: "Username Hunt",
+                category: "osint",
+                points: 100,
+                difficulty: 1,
+                description: "The target's username is 'cyb3rh4ck3r'. Using standard OSINT flag format, what would be the flag if the answer is the username itself?",
+                hint: "Just wrap the username in CTF{} format",
+                hintCost: 25,
+                flag: "CTF{cyb3rh4ck3r}",
+                file: null
+            },
+            {
+                id: 12,
+                title: "Geo Locate",
+                category: "osint",
+                points: 150,
+                difficulty: 2,
+                description: "From this EXIF data:<br><code>GPS Latitude: 37.7749° N</code><br><code>GPS Longitude: 122.4194° W</code><br><br>Which famous city is this? Format: CTF{city_name}",
+                hint: "It's a major tech hub on the US West Coast",
+                hintCost: 40,
+                flag: "CTF{san_francisco}",
+                file: null
+            },
+            // Reverse Engineering
+            {
+                id: 13,
+                title: "String Analysis",
+                category: "reverse",
+                points: 125,
+                difficulty: 1,
+                description: "Running 'strings' on a binary revealed:<br><br><code>DEBUG_MODE=false\nVERSION=1.0.0\nSECRET_FLAG=CTF{strings_command_ftw}\nAUTHOR=anonymous</code>",
+                hint: "The flag is already visible in plain text",
+                hintCost: 30,
+                flag: "CTF{strings_command_ftw}",
+                file: "mystery.bin"
+            },
+            {
+                id: 14,
+                title: "XOR Cipher",
+                category: "reverse",
+                points: 175,
+                difficulty: 2,
+                description: "The binary XORs the flag with key 0x42:<br><br>Encrypted bytes: <code>01 16 04 3B 1A 13 1A 26 27 30 1A 1E 15 3D</code><br><br>Decrypt it!",
+                hint: "XOR each byte with 0x42 (66 decimal)",
+                hintCost: 45,
+                flag: "CTF{xor_is_weak}",
+                file: null
+            },
+            {
+                id: 15,
+                title: "Assembly Puzzle",
+                category: "reverse",
+                points: 300,
+                difficulty: 3,
+                description: "What value is in EAX after this x86 assembly?<br><br><code>mov eax, 10\nadd eax, 5\nimul eax, 2\nsub eax, 7</code><br><br>Format: CTF{eax_value}",
+                hint: "Execute step by step: 10 → 15 → 30 → ?",
+                hintCost: 75,
+                flag: "CTF{23}",
+                file: null
+            }
+        ];
+
+        // Game State
+        let gameState = {
+            score: 0,
+            solved: [],
+            hintsUsed: [],
+            currentChallenge: null
+        };
+
+        // Initialize
+        function init() {
+            renderChallenges('all');
+            updateStats();
+            setupCategoryTabs();
+        }
+
+        // Setup category tabs
+        function setupCategoryTabs() {
+            const tabs = document.querySelectorAll('.category-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    renderChallenges(tab.dataset.category);
+                });
+            });
+        }
+
+        // Render challenges
+        function renderChallenges(category) {
+            const grid = document.getElementById('challengeGrid');
+            const filtered = category === 'all'
+                ? challenges
+                : challenges.filter(c => c.category === category);
+
+            grid.innerHTML = filtered.map(challenge => {
+                const isSolved = gameState.solved.includes(challenge.id);
+                const difficultyClass = challenge.difficulty === 1 ? '' :
+                    challenge.difficulty === 2 ? 'medium' : 'hard';
+
+                return `
+                    <div class="challenge-card ${isSolved ? 'solved' : ''}"
+                         onclick="openChallenge(${challenge.id})"
+                         id="card-${challenge.id}">
+                        <span class="challenge-category-badge">${getCategoryName(challenge.category)}</span>
+                        <div class="challenge-header">
+                            <h3 class="challenge-title">${challenge.title}</h3>
+                            <span class="challenge-points">${challenge.points} pts</span>
+                        </div>
+                        <p class="challenge-description">${truncateText(stripHtml(challenge.description), 100)}</p>
+                        <div class="difficulty-bar">
+                            <span class="difficulty-label">Difficulty:</span>
+                            <div class="difficulty-dots">
+                                ${[1,2,3].map(d => `
+                                    <span class="difficulty-dot ${d <= challenge.difficulty ? 'active ' + difficultyClass : ''}"></span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Helper functions
+        function getCategoryName(cat) {
+            const names = {
+                web: 'Web Security',
+                crypto: 'Cryptography',
+                forensics: 'Forensics',
+                osint: 'OSINT',
+                reverse: 'Reverse Engineering'
+            };
+            return names[cat] || cat;
+        }
+
+        function truncateText(text, length) {
+            return text.length > length ? text.substring(0, length) + '...' : text;
+        }
+
+        function stripHtml(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html;
+            return tmp.textContent || tmp.innerText || '';
+        }
+
+        // Open challenge modal
+        function openChallenge(id) {
+            const challenge = challenges.find(c => c.id === id);
+            if (!challenge) return;
+
+            gameState.currentChallenge = challenge;
+
+            document.getElementById('modalTitle').textContent = challenge.title;
+            document.getElementById('modalDescription').innerHTML = challenge.description;
+
+            // File section
+            const fileSection = document.getElementById('modalFileSection');
+            if (challenge.file) {
+                fileSection.style.display = 'block';
+                document.getElementById('modalFileName').textContent = challenge.file;
+            } else {
+                fileSection.style.display = 'none';
+            }
+
+            // Hint
+            const hintLocked = document.getElementById('hintLocked');
+            const hintRevealed = document.getElementById('hintRevealed');
+
+            if (gameState.hintsUsed.includes(id)) {
+                hintLocked.style.display = 'none';
+                hintRevealed.style.display = 'block';
+                hintRevealed.textContent = challenge.hint;
+            } else {
+                hintLocked.style.display = 'flex';
+                hintRevealed.style.display = 'none';
+                document.getElementById('hintCost').textContent = challenge.hintCost;
+            }
+
+            // Flag input
+            const flagInput = document.getElementById('flagInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const feedback = document.getElementById('feedback');
+
+            flagInput.value = '';
+            feedback.className = 'feedback';
+            feedback.textContent = '';
+
+            if (gameState.solved.includes(id)) {
+                flagInput.disabled = true;
+                submitBtn.disabled = true;
+                flagInput.placeholder = 'Already solved!';
+            } else {
+                flagInput.disabled = false;
+                submitBtn.disabled = false;
+                flagInput.placeholder = 'CTF{your_flag_here}';
+            }
+
+            document.getElementById('challengeModal').classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('challengeModal').classList.remove('active');
+            gameState.currentChallenge = null;
+        }
+
+        // Unlock hint with confirmation
+        function unlockHint() {
+            const challenge = gameState.currentChallenge;
+            if (!challenge) return;
+
+            showConfirm(
+                'Unlock Hint?',
+                `This will cost you ${challenge.hintCost} points. Continue?`,
+                () => {
+                    gameState.score -= challenge.hintCost;
+                    gameState.hintsUsed.push(challenge.id);
+
+                    document.getElementById('hintLocked').style.display = 'none';
+                    document.getElementById('hintRevealed').style.display = 'block';
+                    document.getElementById('hintRevealed').textContent = challenge.hint;
+
+                    updateStats();
+                }
+            );
+        }
+
+        // Submit flag
+        function submitFlag() {
+            const challenge = gameState.currentChallenge;
+            if (!challenge || gameState.solved.includes(challenge.id)) return;
+
+            const input = document.getElementById('flagInput').value.trim();
+            const feedback = document.getElementById('feedback');
+
+            if (input === challenge.flag) {
+                // Correct!
+                gameState.solved.push(challenge.id);
+                gameState.score += challenge.points;
+
+                feedback.className = 'feedback success';
+                feedback.innerHTML = `<i class="fas fa-check-circle"></i> Correct! You earned ${challenge.points} points!`;
+
+                document.getElementById('flagInput').disabled = true;
+                document.getElementById('submitBtn').disabled = true;
+
+                // Update card
+                const card = document.getElementById(`card-${challenge.id}`);
+                if (card) {
+                    card.classList.add('solved', 'just-solved');
+                    setTimeout(() => card.classList.remove('just-solved'), 500);
+                }
+
+                updateStats();
+            } else {
+                // Wrong
+                feedback.className = 'feedback error';
+                feedback.innerHTML = `<i class="fas fa-times-circle"></i> Incorrect flag. Try again!`;
+            }
+        }
+
+        // Custom confirm dialog
+        function showConfirm(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmModal').classList.add('active');
+
+            const confirmBtn = document.getElementById('confirmBtn');
+            confirmBtn.onclick = () => {
+                closeConfirm();
+                onConfirm();
+            };
+        }
+
+        function closeConfirm() {
+            document.getElementById('confirmModal').classList.remove('active');
+        }
+
+        // Update stats
+        function updateStats() {
+            document.getElementById('totalScore').textContent = gameState.score;
+            document.getElementById('solvedCount').textContent = gameState.solved.length;
+            document.getElementById('totalChallenges').textContent = challenges.length;
+
+            // Update rank
+            const rank = getRank(gameState.score);
+            document.getElementById('rank').textContent = rank;
+
+            // Update progress
+            const progress = (gameState.solved.length / challenges.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = `${Math.round(progress)}% Complete`;
+        }
+
+        function getRank(score) {
+            if (score >= 2000) return 'ELITE';
+            if (score >= 1500) return 'EXPERT';
+            if (score >= 1000) return 'HACKER';
+            if (score >= 500) return 'CODER';
+            if (score >= 200) return 'NOVICE';
+            return 'ROOKIE';
+        }
+
+        // Enter key to submit
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && document.getElementById('challengeModal').classList.contains('active')) {
+                submitFlag();
+            }
+            if (e.key === 'Escape') {
+                closeModal();
+                closeConfirm();
+            }
+        });
+
+        // Close modal on overlay click
+        document.getElementById('challengeModal').addEventListener('click', (e) => {
+            if (e.target.id === 'challengeModal') closeModal();
+        });
+
+        document.getElementById('confirmModal').addEventListener('click', (e) => {
+            if (e.target.id === 'confirmModal') closeConfirm();
+        });
+
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>
